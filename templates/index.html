@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if page == 'welcome' %}Special Message for Piyu ✨
+        {% elif page == 'sorry' %}I Am So Sorry Piyu 💔
+        {% elif page == 'thankyou' %}Thanks by Sumit ❤️
+        {% else %}For You Piyu 💙✨{% endif %}
+    </title>
+    
+    <!-- Google Fonts & Confetti JS -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #ffffff;
+            overflow: hidden;
+            position: relative;
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+            background-attachment: fixed !important;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* --- MAGICAL FIREFLIES & HEARTS BACKGROUND --- */
+        .fly {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.75;
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.8));
+        }
+
+        @keyframes drift {
+            0% { transform: translateY(105vh) translateX(0) scale(0.8); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) translateX(30px) scale(1.2); opacity: 0; }
+        }
+
+        /* --- MOUSE TRAIL SPARKLES --- */
+        .trail {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 12px #38bdf8, 0 0 20px #0284c7;
+            pointer-events: none;
+            z-index: 99;
+            animation: fadeTrail 0.8s linear forwards;
+        }
+
+        @keyframes fadeTrail {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* --- SIMPLE CARD CONTAINER (Welcome & Final pages) --- */
+        .simple-card {
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(14px);
+            border-radius: 28px;
+            max-width: 450px;
+            width: 100%;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        h1 {
+            font-size: 1.85rem;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- WELCOME PAGE GIFT BOX ANIMATION --- */
+        .gift-container {
+            cursor: pointer;
+            display: inline-block;
+            margin: 15px 0;
+            transition: transform 0.3s ease;
+        }
+
+        .gift-container:hover {
+            transform: scale(1.08);
+        }
+
+        .gift-box-icon {
+            font-size: 5rem;
+            animation: giftBounce 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 15px rgba(244, 63, 94, 0.6));
+        }
+
+        @keyframes giftBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        .tap-to-open {
+            font-size: 0.9rem;
+            color: #38bdf8;
+            margin-top: 5px;
+            font-style: italic;
+            letter-spacing: 0.5px;
+            animation: pulseText 1.5s infinite alternate;
+        }
+
+        @keyframes pulseText {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* --- PERMANENT SCATTERED ITEMS CONTAINER --- */
+        #floating-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .scattered-item {
+            position: absolute;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: auto;
+            max-width: 260px;
+        }
+
+        .scattered-item.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* --- STYLISH MESSAGE BUBBLE (WITHOUT FULL BOX) --- */
+        .floating-msg-box {
+            font-family: 'Caveat', cursive;
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.3;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(56, 189, 248, 0.4);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            padding: 12px 16px;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        /* --- SCATTERED GIF STYLING --- */
+        .scattered-gif {
+            width: 130px;
+            height: auto;
+            border-radius: 15px;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.3);
+            border: 2px solid rgba(56, 189, 248, 0.5);
+        }
+
+        /* --- NEXT / FINISH BUTTON --- */
+        .floating-btn-container {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            display: none;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 35px;
+            border-radius: 25px;
+            border: none;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.5);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn:hover { transform: scale(1.06) translateY(-2px); }
+
+        /* --- FINAL PAGE TEXT DESIGN --- */
+        .flower-page-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 0;
+        }
+
+        .love-text-big {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #38bdf8, #ffffff, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.8);
+            letter-spacing: 1.2px;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body class="{% if page == 'welcome' %}welcome-theme{% elif page == 'sorry' %}sorry-theme{% elif page == 'thankyou' %}thankyou-theme{% else %}flower-theme{% endif %}"
+      style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+      {% if page == 'welcome' %} url('/static/bg1.jpg')
+      {% elif page == 'sorry' %} url('/static/bg2.jpg')
+      {% else %} url('/static/bg3.jpg') {% endif %};">
+
+    <!-- CONTINUOUS AUDIO PLAYER -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="/static/song.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Magical Floating Fireflies & Hearts Background -->
+    <div id="magic-container"></div>
+
+    {% if page == 'welcome' %}
+        <!-- PAGE 1: WELCOME PAGE -->
+        <div class="simple-card">
+            <h1>For you, my baby... ✨</h1>
+            <div style="margin: 15px 0;">
+                <a href="/sorry" style="text-decoration: none;">
+                    <div class="gift-container">
+                        <div class="gift-box-icon">🎁</div>
+                        <div class="tap-to-open">(Tap to open)</div>
+                    </div>
+                </a>
+            </div>
+            <div style="font-family: 'Caveat', cursive; font-size: 1.4rem; padding: 10px; color: #f1f5f9;">
+                Who said gifts needed to be expensive? As long as their meaningful, that's all that matters... 💖
+            </div>
+        </div>
+
+    {% elif page == 'sorry' %}
+        <!-- PAGE 2: SORRY PAGE -->
+        <div style="position: absolute; top: 20px; text-align: center; z-index: 20; width: 100%;">
+            <div style="font-size: 1.6rem;">🥺💔</div>
+            <h1 style="font-size: 1.5rem;">I Am Really Sorry, Piyu</h1>
+        </div>
+
+        <div id="floating-container"></div>
+
+        <div class="floating-btn-container" id="nextBtnContainer">
+            <a href="/thank-you" class="btn">One More Thing For You 💖</a>
+        </div>
+
+        <script id="raw-content" type="text/plain">I’m really sorry, yaar. 🥺❤️ I know I have bothered you a lot, and because of me, you have been through a lot. 🥲💔
+I never wanted to trouble you. 🫂❤️ I understand your feelings, so please forgive me. 🥺🙏🏻❤️
+[GIF:gif.agif.webp]
+If I have ever bothered you till now, or if I have ever said anything wrong to you while talking, while asking you to sleep or eat, or even through my messages, I’m truly sorry for everything. 🥲🙏🏻💔
+I never wanted to hurt you or make you feel bad. 🥺❤️‍🩹
+[GIF:gif.bgif.webp]
+All I ever want is for you to be happy. 🥹❤️✨ I always try my best to make you happy and do everything I can for you, but 🥲💔 maybe my luck is just like this… somehow, everything ends up going wrong. 😔🥀
+I just want you to keep smiling, Piya. 🥹❤️🌸 Please never be sad. 🫂🥺
+Because whenever you are sad or crying, I also feel sad and sometimes cry too. 🥲😭❤️
+[GIF:gif.cgif.webp]
+Even when you don’t tell me what happened, somehow I can feel that something is wrong. 🥺🫂❤️
+Sometimes, without you even saying anything, I can understand that something happened and you’re not feeling okay. 🥲💔 And when you cry, honestly, I feel like crying too. 😭🥺❤️‍🩹
+[GIF:gif.dgif.webp]
+I’m really sorry, yaar. 🥺🙏🏻 You have already tolerated so much because of me. 🥲💔
+You have heard so many harsh words and had to go through so many difficult moments because of me. 😔💔 I’m truly, truly sorry for everything. 🥺🙏🏻❤️‍🩹
+I’m sorry that because of me, your life has felt like a mess sometimes. 🥲💔 You never deserved to go through so much because of me. I’m really sorry. 🥺🙏🏻
+[GIF:gif.egif.webp]
+Please just give me one last chance. 🥺🤲🏻❤️
+I promise I will not repeat these things again. 🤞🏻❤️ I will learn from my mistakes and do everything I can to make sure I never hurt you like this again. 🫂🥹❤️
+I promise, Piya, I will never do anything like this to you again. 🥺🤞🏻❤️
+Please forgive me just this one last time. 🥲🙏🏻❤️
+I’m sorry, sorry, sorry for everything. 🥲💔🙏🏻
+I’m truly sorry for every word, every mistake, and every time I made you feel bad. 🥺❤️‍🩹
+Just one last time, Piya… please forgive me. 🥺🤲🏻❤️
+I promise, I will never let the same thing happen between us again. 🤞🏻🥹❤️🫂
+Sorry… so, so sorry for everything. 🥲🙏🏻❤️‍🩹
+Piyu, please forgive me. 🥺🫶🏻❤️</script>
+
+    {% elif page == 'thankyou' %}
+        <!-- PAGE 3: THANKS BY SUMIT -->
+        <div style="position: absolute; top: 20px; text-align: center; z-index: 20; width: 100%;">
+            <div style="font-size: 1.6rem;">❤️🫂</div>
+            <h1 style="font-size: 1.5rem;">Thanks by Sumit</h1>
+        </div>
+
+        <div id="floating-container"></div>
+
+        <div class="floating-btn-container" id="nextBtnContainer">
+            <a href="/flower" class="btn">Special Surprise For You 💖</a>
+        </div>
+
+        <script id="raw-content" type="text/plain">Thank you so much, Piyu, for giving me such a huge amount of support. 🥲❤️🫂🫶🏻
+Even when things got difficult and your mom and dad started doubting you, even when your mom got angry at you and you had to face so much because of me, you still stood by my side. 🥲💔❤️🤌🏻 Thank you so, so much. 🫂🥹❤️
+[GIF:gif.fgif.webp]
+Thank you so much for understanding me. 🥺🫂❤️🫶🏻
+Until now, I had never found someone who stayed by my side and understood me this deeply. But you did. 🥲❤️ You stayed with me, supported me, and understood me. 🫂🤌🏻❤️ So thank you so much. 🥹🫶🏻
+[GIF:gif.ggif.gif]
+You have supported me in every situation. ❤️ You have understood me in every situation. 🥺 Whether it was studies or anything happening in my life, you always supported me. 🫂🥹❤️🤌🏻
+You helped me get through some really dark moments and helped me come out of my overthinking. 🥲🫂❤️ Thank you so much for that. 🥹🤌🏻🫶🏻
+[GIF:gif.hgif.gif]
+Whenever I’m sad or crying, you always calm me down, explain things to me, understand me, and try to make me happy. 🥺🫂❤️ Thank you so much for always being there. 🥹🫶🏻❤️
+Even when I’m wrong, when I make a mistake, or when I do something wrong, you still stay there and try to make me understand. 🥲❤️ Sometimes you even get angry with me because you care about me and want me to understand. 🥺🤌🏻 Thank you so much for that. 🫂❤️
+[GIF:gif.igif.gif]
+Thank you so much for helping me control my anger and for helping me become less aggressive since you came into my life. 🥲🤌🏻❤️🫶🏻 You have helped me change in so many ways. 🥹❤️
+Thank you for understanding me this much, for caring about me this much, and for always giving me so much support. 🥺🫂❤️🤌🏻🫶🏻
+Thank you so much for trusting me this much. 🥲❤️🤞🏻🫂
+Until now, I never felt like anyone truly understood me or could stand by my side. 🥲 But you understand me, you know me, and you still choose to stay by my side. 🫂❤️🥹 I’m really grateful for that. 🤌🏻🫶🏻
+Even when I’m crying and I don’t tell anyone, you somehow notice it. 🥲❤️ Even when I try to hide it, you can still tell that I’m not okay. 🥺🫂 Thank you so much for understanding me this deeply. 🥹❤️🫶🏻
+[GIF:gif.jgif.webp]
+Thank you so much for putting so much trust in me. ❤️🥲🤞🏻🫂
+I promise I will never break your trust. 🥲🤌🏻❤️🤞🏻 I will always value it and respect it. 🫶🏻❤️
+I promise I will never betray you or intentionally hurt you. 🤞🏻🥺❤️ I will always respect the trust you have placed in me. 🫂❤️
+Thank you so, so much for everything. 🥲❤️🫶🏻🤌🏻
+Thank you for making my difficult life feel a little more beautiful and meaningful. 🥹❤️🌸 Thank you for making things better just by being there. 🫂🥲❤️
+Thank you so, so much for everything, Piyu. 🥲🤌🏻❤️🫂🫶🏻
+I’ll always be grateful for you. 🥹❤️🫶🏻🤞🏻✨</script>
+
+    {% else %}
+        <!-- PAGE 4: FINAL CLEAN PAGE -->
+        <div class="simple-card">
+            <div class="flower-page-wrapper">
+                <div class="love-text-big">I LOVE YOU SO MUCH ❤️</div>
+
+                <div style="margin-top: 10px;">
+                    <a href="/" class="btn">Back to Start 🌸</a>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            setTimeout(() => {
+                confetti({
+                    particleCount: 200,
+                    spread: 110,
+                    origin: { y: 0.6 },
+                    colors: ['#38bdf8', '#f43f5e', '#ffffff', '#4ade80', '#0284c7']
+                });
+            }, 1000);
+        </script>
+    {% endif %}
+
+    <!-- AUDIO & EFFECTS SCRIPT -->
+    <script>
+        const music = document.getElementById('bgMusic');
+        music.volume = 0.3;          
+        music.playbackRate = 0.85;   
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTime = localStorage.getItem('songTime');
+            if (savedTime) {
+                music.currentTime = parseFloat(savedTime);
+            }
+            music.play().catch(function(e) {});
+        });
+
+        music.addEventListener('timeupdate', () => {
+            localStorage.setItem('songTime', music.currentTime);
+        });
+
+        function playAudio() {
+            if (music.paused) {
+                music.play().catch(function(e) {});
+            }
+        }
+        document.addEventListener('click', playAudio, { once: true });
+        document.addEventListener('touchstart', playAudio, { once: true });
+
+        // Magical Fireflies & Hearts Background
+        const magicContainer = document.getElementById('magic-container');
+        const items = ['✨', '💙', '❤️', '💫', '🌸'];
+        for(let i = 0; i < 35; i++) {
+            let fly = document.createElement('div');
+            fly.className = 'fly';
+            fly.innerHTML = items[Math.floor(Math.random() * items.length)];
+            fly.style.left = Math.random() * 100 + 'vw';
+            fly.style.top = Math.random() * 100 + 'vh';
+            fly.style.fontSize = (Math.random() * 12 + 10) + 'px';
+            fly.style.animation = `drift ${Math.random() * 8 + 8}s linear infinite`;
+            magicContainer.appendChild(fly);
+        }
+
+        // Mouse Trail Sparkles
+        document.addEventListener('mousemove', function(e) {
+            if(Math.random() > 0.6) {
+                let trail = document.createElement('div');
+                trail.className = 'trail';
+                trail.style.left = e.pageX + 'px';
+                trail.style.top = e.pageY + 'px';
+                document.body.appendChild(trail);
+                setTimeout(() => { trail.remove(); }, 800);
+            }
+        });
+
+        // Permanent Scattered Display Logic (Messages & GIFs stay on screen)
+        document.addEventListener("DOMContentLoaded", function () {
+            const rawElem = document.getElementById("raw-content");
+            if (!rawElem) return;
+
+            const rawText = rawElem.textContent.trim();
+            const containerElem = document.getElementById("floating-container");
+            const btnContainer = document.getElementById("nextBtnContainer");
+
+            let parts = [];
+            let lines = rawText.split('\n');
+            let currentTextGroup = [];
+
+            lines.forEach(line => {
+                let trimmed = line.trim();
+                if (trimmed.startsWith("[GIF:")) {
+                    if (currentTextGroup.length > 0) {
+                        parts.push({ type: 'text', content: currentTextGroup.join('\n') });
+                        currentTextGroup = [];
+                    }
+                    let fileName = trimmed.substring(5, trimmed.indexOf("]"));
+                    parts.push({ type: 'gif', content: fileName });
+                } else if (trimmed === "") {
+                    if (currentTextGroup.length > 0) {
+                        parts.push({ type: 'text', content: currentTextGroup.join('\n') });
+                        currentTextGroup = [];
+                    }
+                } else {
+                    currentTextGroup.push(trimmed);
+                }
+            });
+            if (currentTextGroup.length > 0) {
+                parts.push({ type: 'text', content: currentTextGroup.join('\n') });
+            }
+
+            let index = 0;
+            // Safe grid zones to scatter elements without overlapping the top header & bottom button
+            const screenW = window.innerWidth;
+            const screenH = window.innerHeight;
+
+            function showNextScatteredItem() {
+                if (index < parts.length) {
+                    let item = parts[index];
+                    let wrapper = document.createElement('div');
+                    wrapper.className = 'scattered-item';
+
+                    if (item.type === 'text') {
+                        let box = document.createElement('div');
+                        box.className = 'floating-msg-box';
+                        box.textContent = item.content;
+                        wrapper.appendChild(box);
+                    } else if (item.type === 'gif') {
+                        let img = document.createElement('img');
+                        img.src = "/static/" + item.content;
+                        img.className = "scattered-gif";
+                        wrapper.appendChild(img);
+                    }
+
+                    // Random positioning across available space (avoiding very center edges)
+                    let randomX = Math.random() * (screenW - 320) + 40;
+                    let randomY = Math.random() * (screenH - 260) + 90;
+
+                    wrapper.style.left = randomX + 'px';
+                    wrapper.style.top = randomY + 'px';
+
+                    containerElem.appendChild(wrapper);
+                    setTimeout(() => wrapper.classList.add('active'), 50);
+
+                    index++;
+                    setTimeout(showNextScatteredItem, 3500); // Har 3.5 seconds mein agla message/gif aayega
+                } else {
+                    // Jab saare messages khatam ho jayein, tab "Next" button dikhega
+                    if (btnContainer) {
+                        btnContainer.style.display = "block";
+                    }
+                }
+            }
+
+            setTimeout(showNextScatteredItem, 800);
+        });
+    </script>
+</body>
+</html>
